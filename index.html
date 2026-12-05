@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080405">
+<title>Resident Evil | CODE: Veronica — Countdown</title>
+<style>
+:root{color-scheme:dark;--red:#df2537;--dim:#b59ca0}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080405;color:#e8e0de}body{min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow-x:hidden;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 50% 45%,#26090e 0%,#100709 42%,#050405 83%)}body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#0003 3px 4px);opacity:.5}main{position:relative;text-align:center;width:min(94%,900px);padding:55px 10px}main:before,main:after{content:"";display:block;width:min(72%,540px);height:1px;margin:0 auto 34px;background:linear-gradient(90deg,transparent,#a71c2e,transparent)}main:after{margin:34px auto 0}h1{font-size:clamp(23px,5.4vw,55px);font-weight:500;letter-spacing:.18em;margin:0;text-shadow:0 0 25px #a20e24;text-transform:uppercase}h2{font-family:Georgia,serif;font-weight:400;letter-spacing:.07em;color:var(--red);font-size:clamp(29px,7vw,72px);margin:7px 0 38px;text-shadow:0 0 30px #a41328}#clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,2vw,18px);max-width:740px;margin:auto}.num{display:block;font:500 clamp(31px,9vw,100px)/1.1 'Courier New',monospace;letter-spacing:-.08em;color:#ff3d4d;text-shadow:0 0 24px #a9102c;font-variant-numeric:tabular-nums}.unit{display:block;color:var(--dim);font-size:clamp(8px,2vw,12px);letter-spacing:.15em;margin-top:8px}.event{font-size:clamp(10px,2.4vw,16px);letter-spacing:.22em;margin:36px 0 0;color:#c7b5b4}.live{color:#e83444;text-decoration:none;font-size:14px;letter-spacing:.12em}.live:hover{text-decoration:underline}[hidden]{display:none!important}@media(max-width:400px){h1{letter-spacing:.11em}main{padding:30px 5px}.unit{letter-spacing:.06em}}
+</style>
+</head>
+<body>
+<main>
+<h1>Resident Evil</h1>
+<h2>CODE: Veronica</h2>
+<div id="clock" role="timer" aria-label="Countdown to The Game Awards">
+<div><span class="num" id="d">--</span><span class="unit">DAYS</span></div>
+<div><span class="num" id="h">--</span><span class="unit">HOURS</span></div>
+<div><span class="num" id="m">--</span><span class="unit">MINUTES</span></div>
+<div><span class="num" id="s">--</span><span class="unit">SECONDS</span></div>
+</div>
+<p class="event">THE GAME AWARDS · DEC 10, 2026</p>
+<p id="fallback" hidden><a class="live" href="https://www.twitch.tv/thegameawards">WATCH LIVE</a></p>
+<noscript><p><a class="live" href="https://www.twitch.tv/thegameawards">WATCH LIVE</a></p></noscript>
+</main>
+<script>
+'use strict';
+const stream = 'https://www.twitch.tv/thegameawards';
+const test = new URLSearchParams(location.search).get('test') === '1';
+const target = test ? Date.now() + 10000 : Date.parse('2026-12-11T00:30:00Z');
+const ids = ['d','h','m','s'];
+let redirected = false;
+let wakeLock = null;
+async function keepAwake(){
+  if (!redirected && document.visibilityState === 'visible' && !wakeLock && 'wakeLock' in navigator){
+    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{wakeLock=null;}); } catch (_) {}
+  }
+}
+function tick(){
+  const left = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+  const values = [Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60];
+  ids.forEach((id,i)=>document.getElementById(id).textContent=String(values[i]).padStart(2,'0'));
+  if (left === 0 && !redirected){
+    redirected=true;
+    document.getElementById('fallback').hidden=false;
+    if(wakeLock) wakeLock.release().catch(()=>{});
+    location.replace(stream);
+  }
+}
+setInterval(tick,200);
+document.addEventListener('visibilitychange',()=>{tick();keepAwake();});
+window.addEventListener('pageshow',tick);
+keepAwake();
+tick();
+</script>
+</body>
+</html>
